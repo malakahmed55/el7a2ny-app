@@ -1,14 +1,27 @@
-export default function ProviderCard({ p }) {
+import { useApp } from '../store'
+import { fmtKm } from '../utils'
+
+/** Provider summary. `eta`/`dist` override the provider's own numbers (live tracking). */
+export default function ProviderCard({ p, eta, dist, onChat, children, selected, onSelect }) {
+  const { t, L, lang } = useApp()
+  const D = dist ?? p.dist
   return (
-    <div className="card provider">
-      <div className="avatar">{p.name[0]}</div>
+    <div className={'card provider' + (selected ? ' picked' : '')} onClick={onSelect} style={onSelect ? { cursor: 'pointer' } : undefined}>
+      <div className="avatar">{L(p.name)[0]}</div>
       <div className="grow">
-        <b>{p.name}</b><div className="muted">{p.kind}</div>
-        <div className="muted">⭐ {p.rating} · {p.jobs} خدمة</div>
-        <div className="muted">{p.car} · {p.plate}</div>
+        <b>{L(p.name)}</b>{p.isNew && <span className="chip ok" style={{ marginInlineStart: 6 }}>{t('new')}</span>}
+        <div className="muted">{L(p.kind)}</div>
+        <div className="muted">⭐ {p.rating} · {p.jobs} {t('jobs')} · {fmtKm(D, lang)}</div>
+        <div className="muted">{L(p.car)} · {p.plate}</div>
       </div>
-      <div className="eta"><b>{p.eta}</b><small>دقايق</small></div>
-      <div className="row full"><button className="btn ghost">📞 اتصال</button><button className="btn ghost">💬 رسالة</button></div>
+      {eta != null && <div className="eta"><b>{eta}</b><small>{t('min')}</small></div>}
+      {children}
+      {onChat && (
+        <div className="row full">
+          <a className="btn ghost" href={`tel:${p.phone}`} style={{ textAlign: 'center', textDecoration: 'none' }}>📞 {t('call')}</a>
+          <button className="btn ghost" onClick={onChat}>💬 {t('message')}</button>
+        </div>
+      )}
     </div>
   )
 }
